@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Post a Plate — What's on your plate today?</title>
+<meta name="description" content="A conversation platform where everyone has a seat at the table. Post a plate — a photo, a video, a question, a lesson, or a take — and the table responds.">
+<link rel="icon" href="/logo.png">
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+
+<header class="site-header">
+  <div class="brand">
+    <img class="brand-logo" src="/logo.png" alt="Post a Plate logo — a plate ringed by colorful speech bubbles" width="72" height="72">
+    <div class="brand-text">
+      <span class="brand-name">Post a Plate</span>
+      <span class="brand-mission">A place where everyone has a seat at the table and something worth sharing.</span>
+    </div>
+  </div>
+  <nav class="main-nav" aria-label="Sections">
+    <button type="button" class="nav-btn active" id="nav-plates">🍽️ Plates</button>
+    <button type="button" class="nav-btn" id="nav-reviews">📚 Book &amp; Movie Reviews</button>
+  </nav>
+</header>
+
+<main>
+<div id="view-plates">
+  <section class="hero">
+    <img class="hero-logo" src="/logo.png" alt="" width="150" height="150">
+    <h1>What's on your plate today?</h1>
+    <p class="hero-sub">
+      Everyone brings something to the table. A plate can be a photo, a short video,
+      a question, a lesson, or a take — post yours, and the table responds with
+      star ratings, one-line reviews, caption remixes, and verdicts.
+      Jesse hosts the table; he's not the expert. You are the content.
+    </p>
+    <div class="bubble-dots" aria-hidden="true">
+      <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+    </div>
+  </section>
+
+  <section class="question-card" aria-label="Today's question">
+    <p class="question-label">Today's question</p>
+    <p class="question-text" id="todays-question">…</p>
+    <button type="button" class="btn btn-primary" id="answer-question-btn">Post your plate</button>
+  </section>
+
+  <section class="composer-wrap">
+    <button type="button" class="btn btn-big" id="composer-toggle">＋ Post a plate</button>
+    <form id="composer" class="composer" hidden>
+      <h2>Serve up a plate</h2>
+
+      <label class="field">
+        <span>Title / caption</span>
+        <input type="text" id="f-title" maxlength="200" placeholder="What's this plate called?" required>
+      </label>
+
+      <label class="field">
+        <span>Pick a table</span>
+        <select id="f-table" required></select>
+      </label>
+
+      <label class="field">
+        <span>Say more <em>(optional with a photo or video — required for a text-only plate: a question, a lesson, a take)</em></span>
+        <textarea id="f-body" rows="3" maxlength="1000" placeholder="Here's something worth discussing…"></textarea>
+      </label>
+
+      <div class="field">
+        <span>Add a photo <em>or</em> a short video <em>(optional — one or the other, never both; video MP4/WebM up to 30 MB)</em></span>
+        <div class="file-row">
+          <label class="file-pick">📷 Photo
+            <input type="file" id="f-photo" accept="image/jpeg,image/png,image/gif,image/webp,image/avif" hidden>
+          </label>
+          <label class="file-pick">🎬 Video
+            <input type="file" id="f-video" accept="video/mp4,video/webm" hidden>
+          </label>
+          <span class="file-name" id="file-name">No file chosen</span>
+          <button type="button" class="btn btn-ghost" id="file-clear" hidden>Remove</button>
+        </div>
+        <div class="preview" id="preview"></div>
+      </div>
+
+      <p class="form-error" id="form-error" role="alert" hidden></p>
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary" id="submit-btn">Serve it</button>
+        <button type="button" class="btn btn-ghost" id="composer-cancel">Cancel</button>
+      </div>
+      <p class="house-rule">House rule: laugh <em>with</em>, not <em>at</em>. Three reports pull a plate.</p>
+    </form>
+  </section>
+
+  <nav class="tables" aria-label="Filter by table">
+    <p class="tables-label">Pick a table, take a seat:</p>
+    <div class="chips" id="table-chips"></div>
+  </nav>
+
+  <section class="feed" id="feed" aria-live="polite"></section>
+  <p class="feed-empty" id="feed-empty" hidden>The table's empty — for now. Be the first to serve a plate.</p>
+</div>
+
+<div id="view-reviews" hidden>
+  <section class="reviews-hero">
+    <h2>📚 Book &amp; Movie Reviews</h2>
+    <p class="hero-sub">
+      The long-form table. Jesse, your host, serves up full reviews of the books
+      and movies on his plate — then the table talks back: add your own review,
+      rate the title, and mark the reviews you found helpful.
+    </p>
+    <div class="bubble-dots" aria-hidden="true">
+      <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+    </div>
+  </section>
+
+  <div id="titles-browser">
+    <section class="composer-wrap">
+      <button type="button" class="btn btn-big" id="title-composer-toggle">＋ Review a book or movie</button>
+      <form id="title-composer" class="composer" hidden>
+        <h2>Review a book or movie</h2>
+
+        <label class="field">
+          <span>Title</span>
+          <input type="text" id="t-title" maxlength="200" placeholder="The book or movie…" required>
+        </label>
+
+        <div class="field-row">
+          <label class="field">
+            <span>Type</span>
+            <select id="t-type">
+              <option value="Book">📚 Book</option>
+              <option value="Movie">🎬 Movie</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Year <em>(optional)</em></span>
+            <input type="number" id="t-year" min="1000" max="2100" placeholder="e.g. 2024">
+          </label>
+        </div>
+
+        <label class="field">
+          <span>Creator <em>(the author for a book, the director for a movie)</em></span>
+          <input type="text" id="t-creator" maxlength="200" placeholder="Who made it?" required>
+        </label>
+
+        <div class="field">
+          <span>Cover image <em>(optional — image only, up to 15 MB)</em></span>
+          <div class="file-row">
+            <label class="file-pick">🖼️ Cover
+              <input type="file" id="t-cover" accept="image/jpeg,image/png,image/gif,image/webp,image/avif" hidden>
+            </label>
+            <span class="file-name" id="t-file-name">No cover chosen</span>
+            <button type="button" class="btn btn-ghost" id="t-file-clear" hidden>Remove</button>
+          </div>
+          <div class="preview" id="t-preview"></div>
+        </div>
+
+        <label class="field checkbox-field">
+          <input type="checkbox" id="t-host">
+          <span>This is the host's review (Jesse) <em>— it will be featured at the top of the title's page with a Host review badge.</em></span>
+        </label>
+
+        <label class="field">
+          <span>Your name <em>(optional — leave blank if you're the host)</em></span>
+          <input type="text" id="t-name" maxlength="80" placeholder="How should the table know you?">
+        </label>
+
+        <label class="field">
+          <span>Your star rating</span>
+          <select id="t-rating">
+            <option value="5">★★★★★ — Loved it</option>
+            <option value="4">★★★★☆ — Really good</option>
+            <option value="3" selected>★★★☆☆ — Worth it</option>
+            <option value="2">★★☆☆☆ — Meh</option>
+            <option value="1">★☆☆☆☆ — Not for me</option>
+          </select>
+        </label>
+
+        <label class="field">
+          <span>Your review <em>(long-form — up to 5,000 characters; take your time)</em></span>
+          <textarea id="t-text" rows="8" maxlength="5000" placeholder="What did it serve up? What stuck with you? Who should pick it up next?" required></textarea>
+        </label>
+
+        <label class="field checkbox-field">
+          <input type="checkbox" id="t-spoiler">
+          <span>My review contains spoilers <em>— it will stay hidden until a reader chooses to reveal it.</em></span>
+        </label>
+
+        <p class="form-error" id="t-form-error" role="alert" hidden></p>
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary" id="t-submit-btn">Publish review</button>
+          <button type="button" class="btn btn-ghost" id="title-composer-cancel">Cancel</button>
+        </div>
+        <p class="house-rule">House rule: review the work, not the reviewer. Three reports hide a review.</p>
+      </form>
+    </section>
+
+    <section class="titles-grid" id="titles-grid" aria-live="polite"></section>
+    <p class="feed-empty" id="titles-empty" hidden>This table's not set yet — no books or movies reviewed. Be the first to review one.</p>
+  </div>
+
+  <section id="title-detail" hidden></section>
+</div>
+</main>
+
+<footer class="site-footer">
+  <img class="footer-logo" src="/logo.png" alt="" width="44" height="44">
+  <p class="footer-line">What's on your plate today?</p>
+  <p class="footer-follow">Follow the conversation</p>
+  <div class="socials">
+    <a href="https://instagram.com/postaplateapp" target="_blank" rel="noopener">Instagram</a>
+    <a href="https://youtube.com/@postaplate" target="_blank" rel="noopener">YouTube</a>
+    <a href="https://x.com/postaplate" target="_blank" rel="noopener">X</a>
+    <a href="https://www.facebook.com/profile.php?id=61596988261675" target="_blank" rel="noopener">Facebook</a>
+  </div>
+  <p class="footer-mission">Serving ideas, perspectives, and conversations one post at a time.</p>
+</footer>
+
+<script src="/app.js"></script>
+</body>
+</html>
