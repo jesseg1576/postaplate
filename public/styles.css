@@ -168,7 +168,8 @@ main { max-width: 880px; margin: 0 auto; padding: 0 16px 48px; }
   border-top: 6px solid var(--royal);
 }
 .plate-media { background: var(--royal-deep); }
-.plate-media img, .plate-media video { display: block; width: 100%; max-height: 480px; object-fit: cover; }
+.plate-media img { display: block; width: 100%; max-height: 760px; object-fit: contain; }
+.plate-media video { display: block; width: 100%; max-height: 480px; object-fit: cover; }
 .plate-body { padding: 18px 20px 20px; }
 .plate-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
 .plate-title { margin: 0; font-size: 1.3rem; color: var(--royal-ink); }
