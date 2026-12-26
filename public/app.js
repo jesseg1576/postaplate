@@ -385,9 +385,12 @@ function staticStars(rating, label) {
   return `<span class="stars" role="img" aria-label="${esc(label || `${rating} out of 5 stars`)}">${stars}</span>`;
 }
 
+const FALLBACK_COVERS = { 1: '/covers/empire-of-ai.jpg'};
+
 function coverHtml(t, cls) {
-  if (t.coverUrl) {
-    return `<img class="${cls}" src="${esc(t.coverUrl)}" alt="Cover of ${esc(t.title)}" loading="lazy">`;
+   const src = t.coverUrl || FALLBACK_COVERS[t.id];
+  if (src) {
+    return `<img class="${cls}" src="${esc(src)}" alt="Cover of ${esc(t.title)}" loading="lazy">`;
   }
   return `<div class="${cls} cover-ph" aria-hidden="true">${t.type === 'Book' ? '📚' : '🎬'}</div>`;
 }
