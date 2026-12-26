@@ -167,9 +167,9 @@ main { max-width: 880px; margin: 0 auto; padding: 0 16px 48px; }
   box-shadow: 0 4px 18px rgba(22, 33, 63, .12);
   border-top: 6px solid var(--royal);
 }
-.plate-media { background: var(--royal-deep); }
+.plate-media { background: #0d1526; }
 .plate-media img { display: block; width: 100%; max-height: 760px; object-fit: contain; }
-.plate-media video { display: block; width: 100%; max-height: 480px; object-fit: cover; }
+.plate-media video { display: block; width: 100%; max-height: 760px; object-fit: contain; background: #000; }
 .plate-body { padding: 18px 20px 20px; }
 .plate-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
 .plate-title { margin: 0; font-size: 1.3rem; color: var(--royal-ink); }
