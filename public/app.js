@@ -385,7 +385,7 @@ function staticStars(rating, label) {
   return `<span class="stars" role="img" aria-label="${esc(label || `${rating} out of 5 stars`)}">${stars}</span>`;
 }
 
-const FALLBACK_COVERS = { 1: '/covers/empire-of-ai.jpg'};
+const FALLBACK_COVERS = { 1: '/covers/empire-of-ai.jpg' };
 
 function coverHtml(t, cls) {
    const src = t.coverUrl || FALLBACK_COVERS[t.id];
