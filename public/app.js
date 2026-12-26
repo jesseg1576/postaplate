@@ -121,7 +121,7 @@ function plateHtml(plate) {
   const media = plate.mediaType === 'image'
     ? `<div class="plate-media"><img src="${esc(plate.mediaUrl)}" alt="${esc(plate.title)}" loading="lazy"></div>`
     : plate.mediaType === 'video'
-      ? `<div class="plate-media"><video src="${esc(plate.mediaUrl)}" controls preload="metadata" playsinline></video></div>`
+      ? `<div class="plate-media"><video src="${esc(plate.mediaUrl)}#t=0.1" poster="${esc(plate.mediaUrl.replace('/uploads/', '/posters/').replace(/\.mp4$/i, '.jpg'))}" controls preload="metadata" playsinline></video></div>`
       : '';
 
   const reviews = plate.reviews.length
