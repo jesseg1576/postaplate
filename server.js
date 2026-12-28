@@ -368,7 +368,13 @@ app.use('/uploads', express.static(UPLOAD_DIR, {
   maxAge: '7d',
   setHeaders: (res) => res.setHeader('X-Content-Type-Options', 'nosniff'),
 }));
-app.use(express.static(path.join(ROOT, 'public'), { maxAge: '1h' }));
+app.use(express.static(path.join(ROOT, 'public'), {
+  maxAge: '1h',
+  setHeaders(res, filePath) {
+    // Pages, scripts and styles must refresh soon after a deploy; media can cache longer.
+    if (/\.(html|js|css)$/.test(filePath)) res.setHeader('Cache-Control', 'public, max-age=300');
+  },
+}));
 
 // --- API -------------------------------------------------------------------
 
