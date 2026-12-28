@@ -395,7 +395,9 @@ async function ensureShelfTitles() {
 }
 
 function titleSlug(name) {
-  return String(name || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+  // Drop any ": Subtitle" so links stay short (e.g. Empire of AI, Breakneck).
+  const main = String(name || '').split(':')[0];
+  return main.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
 }
 
 function shelfTitleForPlate(plate) {
