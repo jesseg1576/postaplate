@@ -101,6 +101,8 @@ main { max-width: 880px; margin: 0 auto; padding: 0 16px 48px; }
 .btn-big { font-size: 1.05rem; padding: 12px 26px; background: var(--royal); color: #fff; }
 .btn-ghost { border-color: transparent; background: transparent; color: var(--muted); }
 .btn-small { padding: 4px 12px; font-size: .85rem; }
+.review-cta { margin: 10px 0 2px; }
+.review-link { display: inline-block; text-decoration: none; }
 
 /* ---------- Composer ---------- */
 

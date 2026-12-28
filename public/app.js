@@ -35,6 +35,8 @@ async function boot() {
   wireComposer();
   wireReviews();
   await loadFeed();
+  window.addEventListener('hashchange', resolveHash);
+  await resolveHash();
 }
 
 function buildTableSelect() {
@@ -65,6 +67,7 @@ async function loadFeed() {
   const feed = $('#feed');
   const qs = activeTable ? `?table=${encodeURIComponent(activeTable)}` : '';
   try {
+    await ensureShelfTitles();
     const data = await (await fetch(`/api/plates${qs}`)).json();
     feed.innerHTML = data.plates.map(plateHtml).join('');
     $('#feed-empty').hidden = data.plates.length > 0;
@@ -142,6 +145,7 @@ function plateHtml(plate) {
         <span class="plate-table">${esc(plate.table)}</span>
       </div>
       ${plate.body ? `<p class="plate-text">${esc(plate.body)}</p>` : ''}
+      ${reviewCtaHtml(plate)}
       ${whenText ? `<p class="plate-meta">Served ${esc(whenText)}</p>` : ''}
       ${starsHtml(plate)}
       <p class="section-label">One-line reviews</p>
@@ -189,6 +193,14 @@ function refreshPlate(article, plate) {
 
 function wirePlate(article) {
   const id = article.dataset.id;
+
+  article.querySelectorAll('[data-open-title]').forEach((link) => {
+    link.addEventListener('click', (ev) => {
+      ev.preventDefault();
+      showView('reviews');
+      openTitle(Number(link.dataset.openTitle));
+    });
+  });
 
   article.querySelectorAll('.star').forEach((star) => {
     star.addEventListener('click', async () => {
@@ -366,8 +378,64 @@ function wireComposer() {
 let titlesLoaded = false;
 let openTitleId = null;
 
+// --- Deep links + plate → review matching -----------------------------------
+// Every shelf title gets a shareable address: /#review-<slug> (the older
+// /#title-<id> form works too). Book plates whose headline names a shelf
+// title get a "Read the full review" button that jumps straight to it.
+
+let shelfTitlesCache = null;
+
+async function ensureShelfTitles() {
+  if (shelfTitlesCache) return shelfTitlesCache;
+  try {
+    const data = await (await fetch('/api/titles')).json();
+    shelfTitlesCache = data.titles || [];
+  } catch { shelfTitlesCache = []; }
+  return shelfTitlesCache;
+}
+
+function titleSlug(name) {
+  return String(name || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+}
+
+function shelfTitleForPlate(plate) {
+  if (!shelfTitlesCache) return null;
+  const hay = String(plate.title || '').toLowerCase();
+  return shelfTitlesCache.find((t) => t.title && hay.includes(String(t.title).toLowerCase())) || null;
+}
+
+function reviewCtaHtml(plate) {
+  if (plate.table !== 'Books & Movies') return '';
+  const t = shelfTitleForPlate(plate);
+  if (!t) return '';
+  return `<p class="review-cta"><a class="btn btn-small btn-primary review-link" href="#review-${titleSlug(t.title)}" data-open-title="${t.id}">📖 Read Jesse's full review of ${esc(t.title)}</a></p>`;
+}
+
+async function resolveHash() {
+  const byId = window.location.hash.match(/^#title-(\d+)$/);
+  const bySlug = window.location.hash.match(/^#review-(.+)$/);
+  if (byId) {
+    const id = Number(byId[1]);
+    if (openTitleId === id) return;
+    showView('reviews');
+    await openTitle(id);
+    return;
+  }
+  if (bySlug) {
+    const titles = await ensureShelfTitles();
+    const t = titles.find((x) => titleSlug(x.title) === bySlug[1]);
+    if (t && openTitleId !== t.id) {
+      showView('reviews');
+      await openTitle(t.id);
+    }
+  }
+}
+
 function showView(view) {
   const reviews = view === 'reviews';
+  if (!reviews && /^#(review-|title-)/.test(window.location.hash)) {
+    history.replaceState(null, '', window.location.pathname + window.location.search);
+  }
   $('#view-plates').hidden = reviews;
   $('#view-reviews').hidden = !reviews;
   $('#nav-plates').classList.toggle('active', !reviews);
@@ -388,7 +456,7 @@ function staticStars(rating, label) {
 const FALLBACK_COVERS = { 1: '/covers/empire-of-ai.jpg' };
 
 function coverHtml(t, cls) {
-   const src = t.coverUrl || FALLBACK_COVERS[t.id];
+  const src = t.coverUrl || FALLBACK_COVERS[t.id];
   if (src) {
     return `<img class="${cls}" src="${esc(src)}" alt="Cover of ${esc(t.title)}" loading="lazy">`;
   }
@@ -538,6 +606,7 @@ async function openTitle(id) {
     const data = await (await fetch(`/api/titles/${id}`)).json();
     if (!data.title) throw new Error('not found');
     openTitleId = id;
+    history.replaceState(null, '', `#review-${titleSlug(data.title.title)}`);
     const detail = $('#title-detail');
     detail.innerHTML = titleDetailHtml(data.title);
     detail.hidden = false;
@@ -551,6 +620,7 @@ async function openTitle(id) {
 
 function closeTitle() {
   openTitleId = null;
+  history.replaceState(null, '', window.location.pathname + window.location.search);
   $('#title-detail').hidden = true;
   $('#title-detail').innerHTML = '';
   $('#titles-browser').hidden = false;
