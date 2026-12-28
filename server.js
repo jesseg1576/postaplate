@@ -580,20 +580,6 @@ app.post('/api/title-reviews/:id/report', (req, res) => {
   res.json({ reported: true, hidden: hidden === 1 });
 });
 
-// TEMP one-off data fix (Dec 28, 2026): promote a title review to the host
-// review for its title. Remove this route once the fix is confirmed.
-app.post('/api/title-reviews/:id/promote-host', (req, res) => {
-  const id = Number.parseInt(req.params.id, 10);
-  const row = Number.isInteger(id)
-    ? db.prepare('SELECT * FROM title_reviews WHERE id = ?').get(id)
-    : undefined;
-  if (!row) return res.status(404).json({ error: 'Review not found.' });
-  db.prepare('UPDATE title_reviews SET is_host = 0 WHERE title_id = ?').run(row.title_id);
-  db.prepare('UPDATE title_reviews SET is_host = 1 WHERE id = ?').run(id);
-  const updated = db.prepare('SELECT * FROM title_reviews WHERE id = ?').get(id);
-  res.json({ review: titleReviewToJson(updated) });
-});
-
 // Unknown API routes -> JSON 404 (never the SPA fallback).
 app.use('/api', (req, res) => res.status(404).json({ error: 'Not found.' }));
 
