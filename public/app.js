@@ -456,13 +456,24 @@ function staticStars(rating, label) {
 }
 
 const FALLBACK_COVERS = { 1: '/covers/empire-of-ai.jpg' };
+// Magazine essays shelved as Book titles (the titles table only allows
+// Book/Movie); these display with an Essay badge instead.
+const ESSAY_TITLES = { 6: true };
+function typeBadge(t) {
+  if (ESSAY_TITLES[t.id]) return '📰 Essay';
+  return t.type === 'Book' ? '📚 Book' : '🎬 Movie';
+}
+function typeIcon(t) {
+  if (ESSAY_TITLES[t.id]) return '📰';
+  return t.type === 'Book' ? '📚' : '🎬';
+}
 
 function coverHtml(t, cls) {
   const src = t.coverUrl || FALLBACK_COVERS[t.id];
   if (src) {
     return `<img class="${cls}" src="${esc(src)}" alt="Cover of ${esc(t.title)}" loading="lazy">`;
   }
-  return `<div class="${cls} cover-ph" aria-hidden="true">${t.type === 'Book' ? '📚' : '🎬'}</div>`;
+  return `<div class="${cls} cover-ph" aria-hidden="true">${typeIcon(t)}</div>`;
 }
 
 async function loadTitles() {
@@ -496,7 +507,7 @@ function titleCardHtml(t) {
     <div class="title-card-body">
       <div class="plate-head">
         <h3 class="plate-title">${esc(t.title)}</h3>
-        <span class="type-badge type-${t.type.toLowerCase()}">${t.type === 'Book' ? '📚 Book' : '🎬 Movie'}</span>
+        <span class="type-badge type-${t.type.toLowerCase()}">${typeBadge(t)}</span>
       </div>
       <p class="plate-meta">${esc(meta)}</p>
       <div class="card-ratings">
@@ -560,7 +571,7 @@ function titleDetailHtml(t) {
     <div class="detail-info">
       <div class="plate-head">
         <h2 class="detail-title">${esc(t.title)}</h2>
-        <span class="type-badge type-${t.type.toLowerCase()}">${t.type === 'Book' ? '📚 Book' : '🎬 Movie'}</span>
+        <span class="type-badge type-${t.type.toLowerCase()}">${typeBadge(t)}</span>
       </div>
       <p class="detail-meta">${esc(meta)}</p>
       <div class="rating-boxes">${hostBox}${commBox}</div>
