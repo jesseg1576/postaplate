@@ -407,7 +407,6 @@ function shelfTitleForPlate(plate) {
 }
 
 function reviewCtaHtml(plate) {
-  if (plate.table !== 'Books & Movies') return '';
   const t = shelfTitleForPlate(plate);
   if (!t) return '';
   return `<p class="review-cta"><a class="btn btn-small btn-primary review-link" href="#review-${titleSlug(t.title)}" data-open-title="${t.id}">📖 Read Jesse's full review of ${esc(t.title)}</a></p>`;
