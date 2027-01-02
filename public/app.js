@@ -457,7 +457,7 @@ function staticStars(rating, label) {
 const FALLBACK_COVERS = { 1: '/covers/empire-of-ai.jpg' };
 // Magazine essays shelved as Book titles (the titles table only allows
 // Book/Movie); these display with an Essay badge instead.
-const ESSAY_TITLES = { 6: true, 7: true, 8: true, 9: true, 10: true };
+const ESSAY_TITLES = { 6: true, 7: true, 8: true, 9: true, 10: true, 14: true };
 function typeBadge(t) {
   if (ESSAY_TITLES[t.id]) return '📰 Essay';
   return t.type === 'Book' ? '📚 Book' : '🎬 Movie';
