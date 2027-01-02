@@ -124,7 +124,7 @@ function plateHtml(plate) {
   const media = plate.mediaType === 'image'
     ? `<div class="plate-media"><img src="${esc(plate.mediaUrl)}" alt="${esc(plate.title)}" loading="lazy"></div>`
     : plate.mediaType === 'video'
-      ? `<div class="plate-media"><video src="${esc(plate.mediaUrl)}" poster="${esc(plate.mediaUrl.replace('/uploads/', '/posters/').replace(/\.mp4$/i, '.jpg'))}" controls preload="metadata" playsinline></video></div>`
+      ? `<div class="plate-media"><video src="${esc(plate.mediaUrl)}" poster="${esc(plate.mediaUrl.replace('/uploads/', '/posters/').replace(/\.mp4$/i, '.jpg'))}" controls preload="metadata" playsinline data-plate-id="${plate.id}"></video></div>`
       : '';
 
   const reviews = plate.reviews.length
@@ -136,6 +136,7 @@ function plateHtml(plate) {
 
   const when = new Date(`${plate.createdAt.replace(' ', 'T')}Z`);
   const whenText = Number.isNaN(when.getTime()) ? '' : when.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+
 
   return `<article class="plate" data-id="${plate.id}">
     ${media}
@@ -182,6 +183,19 @@ async function postJson(url, payload) {
   if (!res.ok) throw new Error(data.error || 'Something went wrong.');
   return data;
 }
+
+// Play counter (private): the first time a plate's video starts playing in
+// this page view, ping the server once so the play is tallied. Counts are
+// never displayed on the site — they are read back through the API only.
+const countedPlays = new Set();
+document.addEventListener('play', (ev) => {
+  const v = ev.target;
+  if (!(v instanceof HTMLVideoElement)) return;
+  const id = v.dataset.plateId;
+  if (!id || countedPlays.has(id)) return;
+  countedPlays.add(id);
+  fetch(`/api/plates/${id}/play`, { method: 'POST' }).catch(() => {});
+}, true);
 
 function refreshPlate(article, plate) {
   const tmp = document.createElement('div');
@@ -457,7 +471,7 @@ function staticStars(rating, label) {
 const FALLBACK_COVERS = { 1: '/covers/empire-of-ai.jpg' };
 // Magazine essays shelved as Book titles (the titles table only allows
 // Book/Movie); these display with an Essay badge instead.
-const ESSAY_TITLES = { 6: true, 7: true, 8: true, 9: true, 10: true, 14: true };
+const ESSAY_TITLES = { 6: true, 7: true, 8: true, 9: true, 10: true, 14: true, 15: true };
 function typeBadge(t) {
   if (ESSAY_TITLES[t.id]) return '📰 Essay';
   return t.type === 'Book' ? '📚 Book' : '🎬 Movie';
