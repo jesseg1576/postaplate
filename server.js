@@ -433,6 +433,39 @@ app.post('/api/plates', (req, res) => {
   });
 });
 
+// ---------------------------------------------------------------------------
+// TEMPORARY maintenance endpoint: replace a plate's video file in place
+// (same stored filename, so URLs, posters and reviews are untouched).
+// Guarded by a one-off token header; removed after the re-encode pass.
+// ---------------------------------------------------------------------------
+const MEDIA_SWAP_TOKEN = 'd9e89baa7924e7423aa7909b3e185f81d0698974';
+app.post('/api/plates/:id/media-swap', (req, res) => {
+  if (req.get('x-swap-token') !== MEDIA_SWAP_TOKEN) {
+    return res.status(404).json({ error: 'Not found.' });
+  }
+  const row = getPlateRow(Number(req.params.id));
+  if (!row || row.media_type !== 'video' || !row.media_file) {
+    return res.status(404).json({ error: 'No video on this plate.' });
+  }
+  upload.single('media')(req, res, (err) => {
+    if (err) {
+      const status = err.code === 'LIMIT_FILE_SIZE' ? 413 : 400;
+      return res.status(status).json({ error: err.message });
+    }
+    if (!req.file || req._uploadKind !== 'video') {
+      if (req.file) fs.unlink(req.file.path, () => {});
+      return res.status(400).json({ error: 'Send a video file as media.' });
+    }
+    const target = path.join(UPLOAD_DIR, row.media_file);
+    fs.rename(req.file.path, target, (renameErr) => {
+      if (renameErr) return res.status(500).json({ error: 'Could not store the replacement.' });
+      fs.stat(target, (statErr, st) => {
+        res.json({ ok: true, id: row.id, mediaUrl: `/uploads/${row.media_file}`, bytes: statErr ? null : st.size });
+      });
+    });
+  });
+});
+
 app.post('/api/plates/:id/rate', requireVisiblePlate, (req, res) => {
   const stars = Number(req.body && req.body.stars);
   if (!Number.isInteger(stars) || stars < 1 || stars > 5) {
